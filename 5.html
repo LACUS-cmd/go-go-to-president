@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>현대사회와 윤리 (5~13쪽) 마스터 노트</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      word-break: keep-all;
+    }
+
+    /* 빈칸(블라인드) 토글 스타일 */
+    .blank-token {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.1rem 0.45rem;
+      margin: 0 0.12rem;
+      border-radius: 0.375rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* 일반 모드 하이라이트 (별표 중요 키워드) */
+    .mode-study .blank-token {
+      background-color: #fef08a;
+      color: #854d0e;
+      border-bottom: 2px solid #eab308;
+      cursor: default;
+    }
+
+    /* 블라인드 모드 가려진 상태 */
+    .mode-blind .blank-token.is-hidden {
+      background-color: #334155;
+      color: transparent;
+      border-bottom: 2px dashed #94a3b8;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .mode-blind .blank-token.is-hidden::after {
+      content: "?";
+      color: #f8fafc;
+      font-size: 0.8em;
+      position: absolute;
+    }
+    .mode-blind .blank-token.is-hidden:hover {
+      background-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    /* 블라인드 모드 공개된 상태 */
+    .mode-blind .blank-token.is-revealed {
+      background-color: #dbeafe;
+      color: #1e40af;
+      border-bottom: 2px solid #3b82f6;
+    }
+
+    /* 스크롤바 커스텀 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 카드 등장 애니메이션 */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 타이틀 & 진행률 -->
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-indigo-600 text-white">시험 대비</span>
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">현대사회와 윤리 (5~13쪽) 마스터 노트</h1>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">출제 포인트 중심 순서별 암기 & 실전 테스트</p>
+          </div>
+          
+          <!-- 모바일용 진행률 뱃지 -->
+          <div class="md:hidden flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg">
+            <span class="text-xs font-semibold text-slate-600">완료</span>
+            <span id="mobileProgressText" class="text-xs font-extrabold text-indigo-600">0/9</span>
+          </div>
+        </div>
+
+        <!-- 학습 모드 전환 탭 & 데스크톱 진행률 -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-3">
+          <!-- 데스크톱 진행률 바 -->
+          <div class="hidden md:flex items-center gap-2.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+            <span class="text-xs font-semibold text-slate-600">암기 진행률</span>
+            <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="desktopProgressText" class="text-xs font-extrabold text-indigo-600">0% (0/9)</span>
+          </div>
+
+          <!-- 3가지 핵심 모드 버튼 -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 w-full sm:w-auto justify-between">
+            <button id="btnModeStudy" onclick="setMode('study')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all bg-white text-indigo-700 shadow-sm">
+              📖 요약 카드
+            </button>
+            <button id="btnModeBlind" onclick="setMode('blind')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              🙈 빈칸 암기
+            </button>
+            <button id="btnModeBlankTest" onclick="setMode('blanktest')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              🧩 빈칸 테스트
+            </button>
+            <button id="btnModeQuiz" onclick="setMode('quiz')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              ✍️ 객관식 (25)
+            </button>
+            <button id="btnModeEssay" onclick="setMode('essay')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              📝 서술형 (10)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 페이지 네비게이션 바 (요약/빈칸 모드일 때 표시) -->
+      <nav id="pageNavBar" class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- JS로 동적 생성 -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    
+    <!-- 블라인드 모드 전용 컨트롤 바 -->
+    <div id="blindControlBar" class="hidden mb-5 p-3.5 bg-slate-800 text-white rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🧠</span>
+        <div>
+          <p class="text-sm font-bold">빈칸 암기(블라인드) 모드 활성화됨</p>
+          <p class="text-xs text-slate-300">검은 박스를 클릭하면 정답이 열립니다. 머릿속으로 먼저 떠올려 보세요!</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button onclick="toggleAllBlanks(false)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 rounded-lg border border-slate-600 transition">
+          모두 가리기
+        </button>
+        <button onclick="toggleAllBlanks(true)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-bold bg-indigo-500 hover:bg-indigo-400 rounded-lg transition">
+          전체 정답 보기
+        </button>
+      </div>
+    </div>
+
+    <!-- 학습 콘텐츠 영역 (요약 & 빈칸 모드) -->
+    <section id="studyContainer" class="mode-study space-y-6">
+      <!-- JS로 페이지별 카드 렌더링 -->
+    </section>
+
+    <!-- 빈칸암기 테스트 영역 -->
+    <section id="blankTestContainer" class="hidden space-y-6">
+      <!-- JS로 빈칸 테스트 UI 렌더링 -->
+    </section>
+
+    <!-- 실전 퀴즈 영역 -->
+    <section id="quizContainer" class="hidden space-y-6">
+      <!-- JS로 퀴즈 UI 렌더링 -->
+    </section>
+
+    <!-- 서술형 실전 연습 영역 -->
+    <section id="essayContainer" class="hidden space-y-6">
+      <!-- JS로 서술형 UI 렌더링 -->
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>현대사회와 윤리 5~13쪽 핵심 정리 마스터 노트 · 모든 주요 사상가 및 출제 포인트 수록</p>
+      <button onclick="resetProgress()" class="text-slate-400 hover:text-rose-600 underline transition">
+        학습 완료 기록 초기화
+      </button>
+    </div>
+  </footer>
+
+  <!-- 메시지 토스트 알림 -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">알림 메시지</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 2-2. 서술형 실전 연습 15문제 데이터베이스 (항목별 배점 & 핵심단어 부분점수 감점 채점표)
+    // =========================================================================
+    const ESSAY_DATA = [
+      {
+        id: 1,
+        page: "5p",
+        points: 10,
+        title: "죽음의 4가지 특징",
+        question: "죽음이 지니는 4가지 특징 중 2가지를 쓰고 간단히 설명하시오.",
+        modelAnswer: "죽음의 특징에는 보편성·평등성(누구나 죽는다), 불가피성(피할 수 없다), 일회성(한 번 죽는다), 비가역성(되돌릴 수 없다)이 있다.",
+        criteria: [
+          {
+            label: "첫 번째 특징(명칭 + 설명)",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["보편", "평등", "불가피", "일회", "비가역"],
+            detailKeywords: ["누구나", "피할 수", "한 번", "되돌릴 수", "돌아올 수", "죽음", "상태", "과정"]
+          },
+          {
+            label: "두 번째 특징(명칭 + 설명)",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["보편", "평등", "불가피", "일회", "비가역"],
+            detailKeywords: ["누구나", "피할 수", "한 번", "되돌릴 수", "돌아올 수", "죽음", "상태", "과정"]
+          }
+        ],
+        minMatches: 2,
+        pairModes: true
+      },
+      {
+        id: 2,
+        page: "5p",
+        points: 10,
+        title: "에피쿠로스의 죽음관",
+        question: "에피쿠로스가 죽음을 두려워할 필요가 없다고 본 이유를 간단히 쓰시오.",
+        modelAnswer: "죽으면 감각이 사라지므로 인간이 죽음을 경험할 수 없기 때문이다.",
+        criteria: [
+          {
+            label: "감각 소멸 또는 죽음 경험 불가 이유 제시",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["감각", "경험"],
+            detailKeywords: ["사라지", "없", "두려워", "죽음", "느끼"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 3,
+        page: "5p",
+        points: 10,
+        title: "인공 임신 중절 핵심 쟁점",
+        question: "인공 임신 중절 논쟁에서 대립하는 두 가지 핵심 권리를 쓰시오.",
+        modelAnswer: "여성의 선택권과 태아의 생명권이다.",
+        criteria: [
+          {
+            label: "여성의 선택권(주체 + 권리)",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["선택권"],
+            detailKeywords: ["여성", "선택", "결정", "신체", "삶"]
+          },
+          {
+            label: "태아의 생명권(주체 + 권리)",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["생명권"],
+            detailKeywords: ["태아", "생명", "보호"]
+          }
+        ],
+        minMatches: 2
+      },
+      {
+        id: 4,
+        page: "6p",
+        points: 10,
+        title: "성적 자기 결정권의 한계",
+        question: "성적 자기 결정권을 행사할 때 지켜야 할 제한(한계)을 쓰시오.",
+        modelAnswer: "상대방의 자기 결정권이나 인간 존엄성을 침해해서는 안 된다.",
+        criteria: [
+          {
+            label: "상대방 권리·인간 존엄성 침해 금지 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["존엄", "침해", "동의"],
+            detailKeywords: ["상대방", "타인", "권리", "결정권", "않", "금지", "피해", "해"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 5,
+        page: "6p",
+        points: 10,
+        title: "생식 세포 유전자 치료의 영향 범위",
+        question: "체세포 유전자 치료와 달리 생식 세포 유전자 치료가 미치는 대상은 누구인지 쓰시오.",
+        modelAnswer: "정자·난자 등의 유전자를 변경하므로 후손(미래 세대)에게까지 영향을 미친다.",
+        criteria: [
+          {
+            label: "후손·미래 세대 대상 및 영향 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["후손", "미래 세대", "미래세대"],
+            detailKeywords: ["미래", "자손", "다음 세대", "영향", "전달", "변경", "유전"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 6,
+        page: "7p",
+        points: 10,
+        title: "칸트의 동물 학대 반대 이유",
+        question: "칸트가 동물을 학대해서는 안 된다고 본 이유를 핵심 개념을 넣어 쓰시오.",
+        modelAnswer: "동물에 대한 의무는 인간의 도덕성·인간성을 보전하기 위한 간접적 의무이기 때문이다.",
+        criteria: [
+          {
+            label: "간접적 의무 개념 제시",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["간접적 의무", "간접적의무", "간접 의무"],
+            detailKeywords: ["간접", "의무"]
+          },
+          {
+            label: "인간의 도덕성·인간성 보전 설명",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["인간성", "도덕성"],
+            detailKeywords: ["인간", "도덕", "보전", "잔인", "잔학", "함부로"]
+          }
+        ],
+        minMatches: 2
+      },
+      {
+        id: 7,
+        page: "7p",
+        points: 10,
+        title: "싱어의 동물 고려 기준",
+        question: "싱어가 동물을 도덕적으로 고려해야 한다고 본 기준을 쓰시오.",
+        modelAnswer: "고통과 즐거움을 느낄 수 있는 쾌고 감수 능력을 지니고 있기 때문이다.",
+        criteria: [
+          {
+            label: "쾌고 감수 능력 및 고통·즐거움 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["쾌고 감수 능력", "쾌고감수능력", "쾌고 감수"],
+            detailKeywords: ["고통", "즐거움", "느낄", "능력", "이익", "평등"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 8,
+        page: "7p",
+        points: 10,
+        title: "생태 중심주의의 한계",
+        question: "생태계 전체를 위해 개별 생명체의 희생을 정당화할 수 있다는 생태 중심주의의 위험을 무엇이라 하는지 쓰시오.",
+        modelAnswer: "환경 파시즘의 위험이 있다.",
+        criteria: [
+          {
+            label: "환경 파시즘 명칭 및 위험 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["환경 파시즘", "환경파시즘", "파시즘"],
+            detailKeywords: ["생태계", "개별", "희생", "정당화", "위험", "전체"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 9,
+        page: "8p",
+        points: 10,
+        title: "요나스가 넓힌 책임의 범위",
+        question: "요나스가 책임 윤리에서 윤리적 책임의 범위를 어디까지 넓혀야 한다고 보았는지 쓰시오.",
+        modelAnswer: "현세대의 인간뿐만 아니라 자연과 미래 세대까지 확장해야 한다고 보았다.",
+        criteria: [
+          {
+            label: "자연 포함 서술",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["자연"],
+            detailKeywords: ["생태", "환경", "책임", "확장"]
+          },
+          {
+            label: "미래 세대 포함 서술",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["미래 세대", "미래세대", "미래"],
+            detailKeywords: ["후손", "다음 세대", "책임", "확장"]
+          }
+        ],
+        minMatches: 2
+      },
+      {
+        id: 10,
+        page: "8p",
+        points: 10,
+        title: "미디어 문해력의 의미",
+        question: "정보 사회에서 필요한 '미디어 문해력'이란 무엇인지 간단히 쓰시오.",
+        modelAnswer: "미디어 정보를 비판적으로 해석하고 분별하여 활용할 수 있는 능력이다.",
+        criteria: [
+          {
+            label: "비판적 해석·분별·활용 능력 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["미디어 문해력", "미디어문해력", "문해력"],
+            detailKeywords: ["비판", "분별", "해석", "활용", "판단", "정보", "능력"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 11,
+        page: "9p",
+        points: 10,
+        title: "인공지능 편향성 문제",
+        question: "인공지능의 '편향성 문제'가 발생하는 원인을 간단히 쓰시오.",
+        modelAnswer: "데이터 수집·학습이나 알고리즘 제작 과정에서 인간의 편견이 개입되기 때문이다.",
+        criteria: [
+          {
+            label: "인간 편견 개입 및 데이터·알고리즘 과정 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["편향성", "편견"],
+            detailKeywords: ["데이터", "알고리즘", "학습", "수집", "차별", "개입", "인간"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 12,
+        page: "10p",
+        points: 10,
+        title: "맹자의 항산과 항심",
+        question: "맹자가 말한 '항산'과 '항심'의 관계를 간단히 쓰시오.",
+        modelAnswer: "일정한 생업(항산)이 있어야 흔들리지 않는 도덕적 마음(항심)을 유지할 수 있다.",
+        criteria: [
+          {
+            label: "항산(일정한 생업·경제적 안정) 제시",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["항산"],
+            detailKeywords: ["생업", "경제", "생활", "일정"]
+          },
+          {
+            label: "항심(도덕적 마음 유지) 연결 서술",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["항심"],
+            detailKeywords: ["도덕", "마음", "유지", "지키"]
+          }
+        ],
+        minMatches: 2
+      },
+      {
+        id: 13,
+        page: "11p",
+        points: 10,
+        title: "롤스의 차등의 원칙",
+        question: "롤스의 정의의 원칙 중 '차등의 원칙'은 누구에게 최대의 이익을 보장해야 한다고 보는지 쓰시오.",
+        modelAnswer: "사회·경제적 불평등은 최소 수혜자에게 최대의 이익을 보장할 때 정당화된다.",
+        criteria: [
+          {
+            label: "최소 수혜자 및 최대 이익 보장 서술",
+            maxScore: 10,
+            keywordOnlyScore: 6,
+            keywords: ["최소 수혜자", "최소수혜자", "차등의 원칙", "차등원칙"],
+            detailKeywords: ["이익", "보장", "불리", "약자", "불평등", "최대"]
+          }
+        ],
+        minMatches: 1
+      },
+      {
+        id: 14,
+        page: "12p",
+        points: 10,
+        title: "자유주의와 공동체주의의 초점",
+        question: "자유주의는 개인의 무엇을 최우선으로 보고, 공동체주의는 무엇을 중시하는지 각각 쓰시오.",
+        modelAnswer: "자유주의는 개인선(개인의 자유·권리·행복)을 최우선으로 보고, 공동체주의는 공동선(공동체 가치·덕·연대)을 중시한다.",
+        criteria: [
+          {
+            label: "자유주의의 개인선(자유·권리·행복) 우선 서술",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["개인선"],
+            detailKeywords: ["개인", "자유", "권리", "행복", "선택", "우선"]
+          },
+          {
+            label: "공동체주의의 공동선(공동체 가치·덕) 중시 서술",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["공동선"],
+            detailKeywords: ["공동체", "덕", "전통", "연대", "중시"]
+          }
+        ],
+        minMatches: 2
+      },
+      {
+        id: 15,
+        page: "13p",
+        points: 10,
+        title: "시민 불복종의 정당화 조건 2가지",
+        question: "시민 불복종의 정당화 조건 4가지(공익성, 최후의 수단성, 비폭력성, 처벌 감수) 중 2가지를 쓰고 설명하시오.",
+        modelAnswer: "예를 들어 비폭력성은 폭력 수단을 쓰지 않는 것이고, 처벌 감수는 법적 처벌을 받아들여 법 체제를 존중함을 보여주는 것이다.",
+        criteria: [
+          {
+            label: "첫 번째 조건(명칭 + 설명)",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["공익성", "최후의 수단성", "최후의수단성", "비폭력성", "처벌 감수", "처벌감수"],
+            detailKeywords: ["공익", "사회 전체", "정의", "합법", "구제", "폭력", "처벌", "법 체제", "법 체계", "존중"]
+          },
+          {
+            label: "두 번째 조건(명칭 + 설명)",
+            maxScore: 5,
+            keywordOnlyScore: 3,
+            keywords: ["공익성", "최후의 수단성", "최후의수단성", "비폭력성", "처벌 감수", "처벌감수"],
+            detailKeywords: ["공익", "사회 전체", "정의", "합법", "구제", "폭력", "처벌", "법 체제", "법 체계", "존중"]
+          }
+        ],
+        minMatches: 2,
+        pairModes: true
+      }
+    ];
+
+    // =========================================================================
+    // 2-3. 빈칸암기 테스트 데이터베이스 (5쪽 ~ 13쪽 핵심 키워드 27문항)
+    // =========================================================================
+    const BLANK_TEST_DATA = [
+      { id: 1, page: "5p", prompt: "죽음의 특징 중 누구나 한 번만 죽는 성질을 뜻하는 용어는?", answer: "일회성", keywords: ["일회성", "일회"] },
+      { id: 2, page: "5p", prompt: "죽음의 특징 중 죽은 사람을 다시 이전 상태로 되돌릴 수 없는 성질은?", answer: "비가역성", keywords: ["비가역성", "비가역"] },
+      { id: 3, page: "5p", prompt: "도가·장자 사상에서 삶과 죽음은 기가 모이고 흩어지는 (   ) 과정이라고 본다.", answer: "자연적 변화", keywords: ["자연적 변화", "자연 변화", "자연적"] },
+      { id: 4, page: "5p", prompt: "인공 임신 중절 논쟁에서 태아 측 입장이 강조하는 핵심 권리는?", answer: "생명권", keywords: ["생명권"] },
+      { id: 5, page: "5p", prompt: "안락사의 핵심 판단 요소 3가지는 환자의 자율성, 생명의 가치, (   )의 책무이다.", answer: "의료인", keywords: ["의료인", "의사"] },
+      { id: 6, page: "6p", prompt: "생식 세포 유전자 치료는 정자·난자 등의 유전자를 변경하므로 (   )에게까지 영향을 미친다.", answer: "후손", keywords: ["후손", "미래 세대", "미래세대"] },
+      { id: 7, page: "6p", prompt: "사랑과 성의 가치 중 현대사회와 윤리에서 특히 중요하게 다루는 가치는 (   ) 가치이다.", answer: "인격적", keywords: ["인격적", "인격"] },
+      { id: 8, page: "6p", prompt: "부부 간의 바람직한 관계 윤리로 '서로 공경하며 대함'을 뜻하는 한자 성어는?", answer: "상경여빈", keywords: ["상경여빈"] },
+      { id: 9, page: "6p", prompt: "부모와 자녀 간의 도리로 '부모의 자애와 자녀의 효'를 뜻하는 말은?", answer: "부자유친·부자자효", keywords: ["부자유친", "부자자효"] },
+      { id: 10, page: "7p", prompt: "생태 중심주의 관점은 개별 존재보다 생태계 전체의 관계와 보존을 중시하는 (   ) 관점이다.", answer: "전일적", keywords: ["전일적", "전일"] },
+      { id: 11, page: "7p", prompt: "싱어는 고통과 즐거움을 느낄 수 있는 (   ) 능력을 지닌 존재의 이익을 동등하게 고려해야 한다고 보았다.", answer: "쾌고 감수", keywords: ["쾌고 감수", "쾌고감수", "감수"] },
+      { id: 12, page: "7p", prompt: "레건은 동물을 인간의 수단으로 취급해서는 안 되는 (   )이자 본래적 가치를 지닌 존재로 보았다.", answer: "삶의 주체", keywords: ["삶의 주체", "삶의주체"] },
+      { id: 13, page: "7p", prompt: "레오폴드는 인간을 자연의 정복자가 아니라 대지 공동체의 평범한 구성원으로 보는 (   )를 제창했다.", answer: "대지 윤리", keywords: ["대지 윤리", "대지윤리"] },
+      { id: 14, page: "7p", prompt: "생태계 전체를 위해 개별 생명체의 희생을 정당화할 수 있다는 위험을 무엇이라 하는가?", answer: "환경 파시즘", keywords: ["환경 파시즘", "환경파시즘", "파시즘"] },
+      { id: 15, page: "8p", prompt: "요나스는 거대한 과학 기술 힘에 걸맞은 (   ) 윤리를 확립하고 책임을 자연과 미래 세대까지 확장하자고 했다.", answer: "책임", keywords: ["책임"] },
+      { id: 16, page: "8p", prompt: "뉴미디어 특징 중 대중이 능동적으로 정보를 생산하고 유통하는 성격을 뜻하는 용어는?", answer: "능동화", keywords: ["능동화", "프로슈머"] },
+      { id: 17, page: "8p", prompt: "미디어 정보를 비판적으로 해석하고 분별하여 활용할 수 있는 능력을 무엇이라 하는가?", answer: "미디어 문해력", keywords: ["미디어 문해력", "미디어문해력", "문해력"] },
+      { id: 18, page: "9p", prompt: "인공지능이 복잡한 학습을 거쳐 최종 판단을 내리기까지의 과정을 알거나 설명하기 어려운 문제는?", answer: "투명성 문제", keywords: ["투명성", "블랙박스"] },
+      { id: 19, page: "10p", prompt: "공자의 직업관으로 각자의 사회적 지위와 신분에 따른 직분에 충실할 것을 강조한 사상은?", answer: "정명 사상", keywords: ["정명 사상", "정명사상", "정명"] },
+      { id: 20, page: "10p", prompt: "맹자는 일정한 생업인 (   )이 있어야 흔들리지 않는 도덕적 마음인 항심을 유지할 수 있다고 보았다.", answer: "항산", keywords: ["항산"] },
+      { id: 21, page: "10p", prompt: "칼뱅의 직업관으로 모든 직업은 신이 부과한 거룩한 부름이라는 사상은?", answer: "직업 소명설", keywords: ["직업 소명설", "직업소명설", "소명설"] },
+      { id: 22, page: "10p", prompt: "전문직 윤리에서 높은 도덕성과 함께 요구되는 사회적 책무 의식을 무엇이라 하는가?", answer: "노블레스 오블리주", keywords: ["노블레스 오블리주", "노블레스오블리주"] },
+      { id: 23, page: "11p", prompt: "롤스의 원초적 입장에서 당사자들이 자신의 능력·지위·재산 등을 모른다고 가정하는 장치는?", answer: "무지의 베일", keywords: ["무지의 베일", "무지의베일"] },
+      { id: 24, page: "11p", prompt: "노직은 국가가 개인의 권리 보호와 치안, 국방만을 담당하는 (   )여야 한다고 보았다.", answer: "최소 국가", keywords: ["최소 국가", "최소국가"] },
+      { id: 25, page: "11p", prompt: "왈처는 한 영역의 우위가 다른 영역으로 이어지는 (   )를 방지하는 것이 복합 평등이라고 보았다.", answer: "전제", keywords: ["전제", "tyranny"] },
+      { id: 26, page: "12p", prompt: "노자의 통치관으로 인위적으로 개입하지 않고 백성이 본성에 따라 살게 두는 다스림은?", answer: "무위", keywords: ["무위", "무위자연"] },
+      { id: 27, page: "13p", prompt: "시민 불복종의 정당화 조건 중 위법 행위에 따른 법적 처벌을 기꺼이 받아들이는 조건은?", answer: "처벌 감수", keywords: ["처벌 감수", "처벌감수", "감수"] }
+    ];
+
+    // =========================================================================
+    // 2-4. 객관식 5지선다 25문제 데이터베이스 (O/X 없음, ㄱ,ㄴ,ㄷ 보기형 포함)
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        id: 1, page: "5p", type: "5지선다",
+        question: "죽음이 지니는 특징에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "비가역성: 죽은 사람도 조건이 맞으면 이전 상태로 되돌릴 수 있다.",
+          "일회성: 인간은 누구나 한 번 죽는다.",
+          "불가피성: 과학 기술이 발달하면 죽음을 완전히 피할 수 있다.",
+          "보편성: 죽음은 일부 특정 계층에게만 나타나는 현상이다.",
+          "평등성: 죽음의 시기는 모든 사람에게 항상 동일하다."
+        ],
+        answer: 1,
+        explanation: "죽음은 누구나 한 번 죽는 일회성, 피할 수 없는 불가피성, 되돌릴 수 없는 비가역성, 누구나 겪는 보편·평등성을 지닙니다."
+      },
+      {
+        id: 2, page: "5p", type: "5지선다",
+        question: "동·서양 사상가의 죽음관에 대한 설명으로 옳은 것은?",
+        options: [
+          "유교는 죽음 이후의 내세와 윤회로부터의 해탈을 최우선으로 강조한다.",
+          "불교는 죽음 자체만을 중시하고 현세의 도덕적 삶은 배제한다.",
+          "도가·장자는 삶과 죽음을 기가 모이고 흩어지는 자연적 변화 과정으로 본다.",
+          "에피쿠로스는 죽음을 두려워해야만 현재의 삶을 진지하게 살 수 있다고 본다.",
+          "하이데거는 죽음은 감각 소멸이므로 인간이 경험할 수 없는 무(無)라고 본다."
+        ],
+        answer: 2,
+        explanation: "도가·장자는 삶과 죽음을 기(氣)가 모이고 흩어지는 자연적 변화로 보아 죽음에 집착하지 않습니다."
+      },
+      {
+        id: 3, page: "5p", type: "5지선다",
+        question: "다음 <보기> 중 자살의 윤리적 문제점에 대한 설명으로 옳은 것을 모두 고른 것은?\n<보기>\nㄱ. 자신의 생명과 인격을 훼손하고 자아실현 가능성을 차단한다.\nㄴ. 칸트는 자살이 자신의 인격을 단순한 수단으로 취급하는 행위라고 보았다.\nㄷ. 아퀴나스는 자살이 자기 보존의 자연적 성향에 어긋난다고 보았다.",
+        options: [
+          "ㄱ",
+          "ㄴ",
+          "ㄱ, ㄴ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        answer: 4,
+        explanation: "ㄱ, ㄴ, ㄷ 모두 자살에 대한 설명으로 옳습니다. 칸트는 인격의 수단화를, 아퀴나스는 자기 보존 성향 위배를 지적했습니다."
+      },
+      {
+        id: 4, page: "5p", type: "5지선다",
+        question: "안락사의 유형과 판단 요소에 대한 설명으로 옳은 것은?",
+        options: [
+          "소극적 안락사는 약물 투여 등 적극적 행위로 생명을 단축하는 것이다.",
+          "적극적 안락사는 연명 치료를 하지 않아 자연스럽게 죽음에 이르게 하는 것이다.",
+          "자발적 안락사는 환자 본인의 자발적 동의가 있는 경우를 말한다.",
+          "비자발적 안락사는 환자가 명확히 반대하는데도 시행하는 것을 뜻한다.",
+          "안락사 논의에서 의료인의 책무는 고려 대상에서 제외된다."
+        ],
+        answer: 2,
+        explanation: "자발적 안락사는 환자 본인의 동의가 있는 경우이며, 핵심 판단 요소는 환자의 자율성, 생명의 가치, 의료인의 책무입니다."
+      },
+      {
+        id: 5, page: "6p", type: "5지선다",
+        question: "유전자 복제 및 치료에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "체세포 유전자 치료는 변경된 유전자가 후손에게 그대로 전달된다.",
+          "생식 세포 유전자 치료는 환자 개인의 체세포에만 영향을 미친다.",
+          "배아 복제는 복제된 세포를 배아 단계까지만 발생시키는 것이다.",
+          "개체 복제는 난치병 치료를 위한 줄기세포 연구만을 목적으로 한다.",
+          "생식 세포 유전자 치료는 미래 세대의 동의를 얻을 수 없어 반대 의견이 제기된다."
+        ],
+        answer: 4,
+        explanation: "생식 세포 유전자 치료는 후손에게 영향을 미치며 미래 세대의 동의를 받을 수 없다는 점 등에서 강한 반대가 제기됩니다."
+      },
+      {
+        id: 6, page: "6p", type: "5지선다",
+        question: "다음 <보기> 중 사랑과 성, 가족 윤리에 대한 설명으로 옳은 것을 모두 고른 것은?\n<보기>\nㄱ. 현대사회와 윤리에서는 성의 인격적 가치를 중요하게 다룬다.\nㄴ. 성적 자기 결정권은 타인의 권리나 인간 존엄성을 침해해서는 안 된다.\nㄷ. 부부 간의 바람직한 관계 윤리에는 부부상검과 상경여빈이 있다.",
+        options: [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄷ"
+        ],
+        answer: 3,
+        explanation: "ㄱ, ㄴ, ㄷ 모두 사랑·성·가족 윤리에 대한 바른 설명입니다."
+      },
+      {
+        id: 7, page: "6p", type: "5지선다",
+        question: "사랑과 성의 관계를 바라보는 입장에 대한 설명으로 옳은 것은?",
+        options: [
+          "보수주의는 성적 매력만 있으면 결혼과 무관하게 성이 정당화된다고 본다.",
+          "중도주의는 성숙한 당사자의 자발적 동의만 있으면 사랑 없이도 정당화된다고 본다.",
+          "자유주의는 결혼과 출산을 중심으로 성을 바라보는 입장이다.",
+          "세 입장 모두 성을 인간의 인격과 관련된 문제로 본다는 공통점이 있다.",
+          "자유주의는 타인에게 해를 주지 않더라도 성적 자유를 전면 금지한다."
+        ],
+        answer: 3,
+        explanation: "보수주의, 중도주의, 자유주의 모두 성을 단순한 쾌락만으로 보지 않고 인간의 인격과 관련된 문제로 본다는 공통점이 있습니다."
+      },
+      {
+        id: 8, page: "7p", type: "5지선다",
+        question: "인간 중심주의 자연관에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "자연 전체를 본래적 가치를 지닌 유기체로 보아 인간과 동등하게 대우한다.",
+          "자연을 주로 인간의 생존과 복지를 위한 수단적 가치의 관점에서 바라본다.",
+          "데카르트는 인간과 자연을 구분하지 않는 일원론적 세계관을 주장했다.",
+          "아퀴나스는 동물을 학대하는 것은 동물 자체의 권리를 침해하는 직접적 의무 위반이라 보았다.",
+          "인간 중심주의는 환경 위기를 해결하는 데 한계가 전혀 없다."
+        ],
+        answer: 1,
+        explanation: "인간 중심주의는 자연을 인간의 생존과 복지를 위한 수단적 가치 관점에서 바라보며, 과도할 경우 환경 위기를 심화시킬 수 있습니다."
+      },
+      {
+        id: 9, page: "7p", type: "5지선다",
+        question: "동물 중심주의 사상가 싱어와 레건의 공통점으로 옳은 것은?",
+        options: [
+          "둘 다 동물의 권리를 인정하지 않고 인간의 이익만을 최우선으로 한다.",
+          "둘 다 동물을 도덕적 고려의 대상으로 포함해야 한다고 본다.",
+          "둘 다 쾌고 감수 능력만을 기준으로 삼고 '삶의 주체' 개념은 부정한다.",
+          "둘 다 생태계 전체의 균형을 위해 개별 동물의 희생을 정당화한다.",
+          "둘 다 무생물과 생태계 전체의 관계를 최우선으로 삼는다."
+        ],
+        answer: 1,
+        explanation: "싱어(쾌고 감수 능력·이익 평등 고려)와 레건(삶의 주체·본래적 가치) 모두 동물을 도덕적 고려 대상으로 봅니다."
+      },
+      {
+        id: 10, page: "7p", type: "5지선다",
+        question: "다음 <보기> 중 생태 중심주의에 대한 설명으로 옳은 것을 모두 고른 것은?\n<보기>\nㄱ. 도덕적 고려의 범위를 생태계 전체로 확대한다.\nㄴ. 레오폴드는 인간을 대지 공동체의 평범한 구성원으로 보았다.\nㄷ. 생태계 전체를 위해 개별 생명체의 희생을 정당화하는 환경 파시즘의 위험이 있다.",
+        options: [
+          "ㄱ",
+          "ㄱ, ㄴ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        answer: 4,
+        explanation: "ㄱ, ㄴ, ㄷ 모두 생태 중심주의의 핵심 특징과 한계에 대한 설명입니다."
+      },
+      {
+        id: 11, page: "7p", type: "5지선다",
+        question: "생명 중심주의 사상가에 대한 설명으로 옳은 것은?",
+        options: [
+          "슈바이처는 모든 생명이 그 자체로 신성하다는 '생명 외경' 사상을 제시했다.",
+          "테일러는 생명을 유지·촉진하는 것만 선이고 파괴하는 것은 악이라고만 구분했다.",
+          "생명 중심주의는 토양·물 등 무생물과 생태계 전체의 관계를 가장 중시한다.",
+          "슈바이처는 인간의 이익을 위해서라면 모든 생명을 자유롭게 해칠 수 있다고 보았다.",
+          "테일러는 인간만이 목적론적 삶의 중심이라고 보았다."
+        ],
+        answer: 0,
+        explanation: "슈바이처는 '생명 외경'을 강조하며 생명을 유지·촉진하는 것을 선, 파괴·훼손하는 것을 악으로 보았습니다."
+      },
+      {
+        id: 12, page: "8p", type: "5지선다",
+        question: "다음 <보기> 중 과학 기술의 가치 중립성 논쟁에 대한 설명으로 옳은 것을 모두 고른 것은?\n<보기>\nㄱ. 가치 중립적 입장에서는 과학 기술 자체는 좋고 나쁨이 없으며 활용자의 책임이 크다고 본다.\nㄴ. 가치 중립적이지 않다는 입장에서는 연구 선정과 활용에 목적·의도가 개입된다고 본다.\nㄷ. 요나스는 현대 과학 기술의 힘에 걸맞은 책임 윤리를 확립해야 한다고 주장했다.",
+        options: [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄴ"
+        ],
+        answer: 3,
+        explanation: "ㄱ, ㄴ, ㄷ 모두 과학 기술 윤리 단원의 핵심 내용으로 옳습니다."
+      },
+      {
+        id: 13, page: "8p", type: "5지선다",
+        question: "뉴미디어의 특징에 대한 연결이 가장 적절한 것은?",
+        options: [
+          "상호 작용성: 생산자와 소비자 간 일방적 정보 전달만 이루어진다.",
+          "비동시성: 정해진 방송 시간에만 정보를 소비할 수 있다.",
+          "탈대중화: 특정 대상에게 개별적인 정보를 전달할 수 있다.",
+          "능동화: 소비자가 정보를 수동적으로 받아들이기만 한다.",
+          "미디어 문해력: 정보를 비판 없이 그대로 수용하는 능력이다."
+        ],
+        answer: 2,
+        explanation: "탈대중화는 불특정 다수가 아닌 특정 대상에게 개별적인 정보를 전달하는 뉴미디어의 특징입니다."
+      },
+      {
+        id: 14, page: "9p", type: "5지선다",
+        question: "인공지능으로 인해 발생하는 윤리 문제에 대한 설명으로 옳은 것은?",
+        options: [
+          "편향성 문제는 AI가 감정을 느끼지 못해 생기는 문제이다.",
+          "투명성 문제는 AI의 학습과 판단 과정을 명확히 알거나 설명하기 어려운 문제이다.",
+          "책임성 문제는 데이터에 오타가 생기는 문제만을 뜻한다.",
+          "AI는 기계 학습을 할 수 없으므로 오진을 일으키지 않는다.",
+          "AI 윤리에서는 편향성 교정보다 차별적 결과 극대화가 중요하다."
+        ],
+        answer: 1,
+        explanation: "인공지능의 투명성 문제(블랙박스 문제)는 복잡한 학습과 최종 판단 과정을 완벽히 알거나 설명하기 어렵다는 문제입니다."
+      },
+      {
+        id: 15, page: "10p", type: "5지선다",
+        question: "다음 <보기> 중 직업 윤리에 대한 설명으로 옳은 것을 모두 고른 것은?\n<보기>\nㄱ. 기업가 윤리에서는 이윤 추구와 함께 권익 보호, 법 준수, ESG 경영 등이 강조된다.\nㄴ. 전문직 윤리에서는 높은 도덕성과 노블레스 오블리주가 요구된다.\nㄷ. 공직자 윤리에서는 청렴과 공정성이 중요하며 정약용의 『목민심서』와 연결된다.",
+        options: [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄱ"
+        ],
+        answer: 3,
+        explanation: "ㄱ, ㄴ, ㄷ 모두 다양한 직업 윤리의 핵심 내용으로 옳습니다."
+      },
+      {
+        id: 16, page: "10p", type: "5지선다",
+        question: "동·서양의 직업관에 대한 설명으로 옳은 것은?",
+        options: [
+          "공자는 일정한 생업인 항산이 있어야 도덕적 마음인 항심을 유지할 수 있다고 보았다.",
+          "맹자는 각자의 사회적 지위와 신분에 따른 직분에 충실할 것을 강조하는 정명 사상을 주장했다.",
+          "칼뱅의 직업 소명설은 세속적 직업에서 성실히 일하는 것을 신의 구원의 증표로 보았다.",
+          "중세 그리스도교는 세속적 영리 추구를 적극 장려하고 노동의 신성함을 강조했다.",
+          "마르크스는 자본주의 사회에서 노동 소외 현상이 전혀 발생하지 않는다고 보았다."
+        ],
+        answer: 2,
+        explanation: "칼뱅의 직업 소명설은 모든 직업이 신의 부름이며 세속적 직업에서의 성실한 활동이 구원의 증표라고 봅니다. (항산·항심은 맹자, 정명은 공자)"
+      },
+      {
+        id: 17, page: "10p", type: "5지선다",
+        question: "분배적 정의의 기준 중 '필요에 따른 분배'의 장점으로 가장 적절한 것은?",
+        options: [
+          "기여도와 성과의 차이를 정확히 반영하여 생산 의욕을 극대화한다.",
+          "사회적 약자를 보호하고 최소한의 인간다운 삶을 보장할 수 있다.",
+          "자원의 희소성 문제를 완벽히 해결하고 근로 의욕 저하를 막는다.",
+          "모든 사람에게 예외 없이 똑같은 양을 나누어 준다.",
+          "선천적 재능이나 운의 영향을 완전히 배제한다."
+        ],
+        answer: 1,
+        explanation: "필요 기준 분배는 사회적 약자를 보호하고 최소한의 인간다운 삶을 보장하는 장점이 있으나, 자원 희소성이나 근로 의욕 저하 우려가 있습니다."
+      },
+      {
+        id: 18, page: "11p", type: "5지선다",
+        question: "롤스의 정의론에 대한 설명으로 옳은 것은?",
+        options: [
+          "원초적 입장에서 당사자들은 자신의 모든 재산과 지위를 정확히 알고 합의한다.",
+          "차등의 원칙은 최소 수혜자에게 최대의 이익을 보장할 때 불평등을 정당화한다.",
+          "기회균등의 원칙보다 차등의 원칙을 우선 적용해야 한다.",
+          "절차적 정의를 거부하고 결과의 절대적 평등만을 추구한다.",
+          "국가는 치안과 국방만 담당하는 최소 국가여야 한다고 주장했다."
+        ],
+        answer: 1,
+        explanation: "롤스는 무지의 베일 속에서 최소 수혜자에게 유리한 원칙에 합의하며, 차등의 원칙은 최소 수혜자에게 최대 이익 보장을 요구합니다."
+      },
+      {
+        id: 19, page: "11p", type: "5지선다",
+        question: "노직과 왈처의 정의론에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "노직은 부의 재분배를 위한 국가의 강제적 조세 정책을 적극 옹호했다.",
+          "왈처는 모든 사회적 재화에 단 하나의 동일한 분배 기준을 적용해야 한다고 보았다.",
+          "노직은 취득·양도·교정의 원리에 기초한 소유 권리로서의 정의를 강조했다.",
+          "왈처는 한 영역의 우위가 다른 영역으로 이어지는 '전제'를 장려해야 한다고 보았다.",
+          "노직은 최소 국가를 반대하고 복지 국가의 전면 확대를 주장했다."
+        ],
+        answer: 2,
+        explanation: "노직은 취득·양도·교정의 원리를 중시하며 최소 국가를 옹호하고, 왈처는 영역별 고유 의미에 따른 복합 평등과 '전제' 방지를 강조합니다."
+      },
+      {
+        id: 20, page: "11p", type: "5지선다",
+        question: "교정적 정의에서 응보주의와 공리주의 형벌관의 차이로 옳은 것은?",
+        options: [
+          "응보주의는 범죄 예방과 교화라는 미래의 유용성을 형벌의 주된 목적으로 본다.",
+          "공리주의는 과거에 저지른 범죄에 상응하는 고통을 부과하는 것만을 강조한다.",
+          "칸트는 응보주의 관점에서 동등성의 원리를 제시하면서도 범죄자를 수단으로 삼는 것은 반대했다.",
+          "벤담과 베카리아는 잔혹한 사형이야말로 가장 바람직한 형벌이라고 보았다.",
+          "응보주의는 범죄자의 자유 의지에 따른 행위 책임을 부정한다."
+        ],
+        answer: 2,
+        explanation: "응보주의는 과거 잘못에 상응하는 처벌을, 공리주의는 교화와 범죄 예방을 통한 사회 전체 행복 증진을 강조합니다."
+      },
+      {
+        id: 21, page: "12p", type: "5지선다",
+        question: "사형 제도 존폐 논쟁에 대한 설명으로 옳은 것은?",
+        options: [
+          "칸트는 사회계약론에 근거하여 살인자는 국가에서 추방해야 한다고 보았다.",
+          "루소는 동등성의 원리에 따라 살인자를 사형에 처해야 한다고 보았다.",
+          "베카리아는 사회계약론과 공리주의를 결합하여 사형에 반대하고 종신 노역형을 주장했다.",
+          "베카리아는 한순간의 사형보다 종신 노역형의 범죄 억제 효과가 작다고 보았다.",
+          "칸트와 베카리아는 모두 사형 제도를 적극적으로 옹호했다."
+        ],
+        answer: 2,
+        explanation: "칸트는 응보주의·동등성의 원리, 루소는 사회계약 위반을 근거로 사형에 찬성했고, 베카리아는 사형에 반대하며 종신 노역형을 주장했습니다."
+      },
+      {
+        id: 22, page: "12p", type: "5지선다",
+        question: "다음 <보기> 중 자유주의와 공동체주의에 대한 설명으로 옳은 것을 모두 고른 것은?\n<보기>\nㄱ. 자유주의는 개인선의 추구를 최우선으로 보며 극단적 이기주의의 우려가 있다.\nㄴ. 공동체주의는 공동체의 역사와 전통 속에서 형성되는 연고적 자아를 강조한다.\nㄷ. 개인선과 공동선은 대립만 하기보다 상호 보완하며 조화를 이루어야 한다.",
+        options: [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄴ"
+        ],
+        answer: 3,
+        explanation: "ㄱ, ㄴ, ㄷ 모두 개인선·공동선 및 자유주의·공동체주의에 대한 바른 설명입니다."
+      },
+      {
+        id: 23, page: "12p", type: "5지선다",
+        question: "국가 권위의 정당성과 바람직한 국가 역할에 대한 설명으로 옳은 것은?",
+        options: [
+          "유교 사상에서는 천명과 민본을 바탕으로 덕치와 항산 보장을 강조한다.",
+          "아리스토텔레스는 국가를 인위적 계약에 의해서만 만들어진 기계적 기구로 보았다.",
+          "노자는 통치자가 법과 규제로 세밀하게 개입하는 엄격한 통치를 최선으로 보았다.",
+          "묵자는 차별적 사랑과 계급 질서를 강조하며 국가의 역할을 부정했다.",
+          "사회계약론에서는 국가가 기본적 인권 보호와 무관하다고 본다."
+        ],
+        answer: 0,
+        explanation: "유교는 민본주의와 덕치·항산 보장을 강조하며, 아리스토텔레스는 국가를 자연적 공동체로, 사회계약론은 인위적 산물로 봅니다."
+      },
+      {
+        id: 24, page: "13p", type: "5지선다",
+        question: "시민 불복종의 정당화 조건에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "공익성: 개인이나 특정 집단의 이익을 관철하기 위한 것이어도 정당화된다.",
+          "최후의 수단성: 합법적 구제 수단을 먼저 동원해 보고 실패했을 때 마지막으로 사용한다.",
+          "비폭력성: 상대에게 신체적·재산적 피해를 주는 폭력 행위도 상황에 따라 허용된다.",
+          "처벌 감수: 위법 행위에 따른 법적 처벌을 거부하고 도피하는 것이 핵심이다.",
+          "시민 불복종은 우발적이고 충동적인 위법 행위를 뜻한다."
+        ],
+        answer: 1,
+        explanation: "시민 불복종은 의도적·평화적 위법 행위이며, 공익성·최후의 수단성·비폭력성·처벌 감수 조건을 충족해야 합니다."
+      },
+      {
+        id: 25, page: "13p", type: "5지선다",
+        question: "시민 불복종에 대한 소로, 롤스, 싱어의 입장으로 옳은 것은?",
+        options: [
+          "소로는 국가의 법이 개인의 정의로운 양심보다 항상 우선한다고 보았다.",
+          "롤스는 법 질서에 대한 존중(처벌 감수)을 전제로 현저히 부정한 법에 불복종할 수 있다고 보았다.",
+          "싱어는 공리주의와 무관하게 결과의 손익 계산을 배제해야 한다고 보았다.",
+          "롤스는 정의의 원칙 위반 여부와 상관없이 모든 법에 무조건 복종해야 한다고 보았다.",
+          "싱어는 민주주의에 미칠 해악보다 법 개선의 이익이 작아도 불복종이 정당화된다고 보았다."
+        ],
+        answer: 1,
+        explanation: "롤스는 공유하는 정의관에 위배되는 현저히 부정한 법에 대해 처벌 감수를 전제로 한 시민 불복종을 정당화했습니다."
+      }
+    ];
+
+    // =========================================================================
+    // 2-5. 요약 카드 & 빈칸 암기(블라인드) 데이터베이스 (5쪽 ~ 13쪽)
+    // =========================================================================
+    const PAGES_DATA = [
+      {
+        page: "5p",
+        title: "출생 및 죽음과 생명윤리",
+        subtitle: "출생·죽음의 의미와 죽음관, 낙태·안락사·뇌사·자살 쟁점",
+        sections: [
+          {
+            heading: "1. 출생과 죽음의 윤리적 의미",
+            items: [
+              "출생의 의미: [[생명 보전]]과 [[종족 보존]]이라는 자연적 성향의 실현, [[도덕적 주체]]로 성장하는 출발점, 사회적 삶의 시작.",
+              "죽음의 특징: [[보편성·평등성]], [[불가피성]], [[일회성]], [[비가역성]]."
+            ]
+          },
+          {
+            heading: "2. 동·서양의 죽음관",
+            items: [
+              "유교: 죽음을 자연의 과정으로 보되 [[현세의 도덕적 삶]] 중시 / 불교: 생·노·병·사 윤회 과정, [[연기]]를 깨달아 해탈 추구.",
+              "도가·장자: 삶과 죽음은 기가 모이고 흩어지는 [[자연적 변화]] 과정이므로 집착하지 않음.",
+              "플라톤: [[영혼]]이 육체의 감옥에서 해방 / 에피쿠로스: 죽으면 감각이 사라져 두려워할 필요 없음 / 하이데거: 죽음을 [[자각]]해 현재 삶을 의미 있게 살아야 함."
+            ]
+          },
+          {
+            heading: "3. 출생·죽음 관련 윤리적 쟁점",
+            items: [
+              "인공 임신 중절(낙태): 여성의 [[선택권]] vs 태아의 [[생명권]] 대립.",
+              "안락사: 적극적·소극적·자발적·비자발적 안락사 → 핵심 판단 요소: [[자율성 + 생명의 가치 + 의료인의 책무]].",
+              "뇌사 & 자살: 뇌사 인정 vs 불인정 쟁점 / 자살은 생명·인격 훼손, 칸트는 인격의 수단화 반대."
+            ]
+          }
+        ]
+      },
+      {
+        page: "6p",
+        title: "유전자 복제·치료와 사랑·성·가족 윤리",
+        subtitle: "생명과학 기술 쟁점과 성적 자기 결정권, 가족 덕목",
+        sections: [
+          {
+            heading: "1. 유전자 복제와 치료",
+            items: [
+              "인간 복제: 배아 복제는 난치병 치료 기대 vs 개체 복제는 존엄성·고유성·가족관계 훼손 우려.",
+              "유전자 치료: 체세포 치료(환자 개인) vs 생식 세포 치료([[후손]]에게 영향, 반대 의견 우세).",
+              "생명 의료 윤리 4원칙: [[자율성 존중의 원칙]], [[악행 금지의 원칙]], [[선행의 원칙]], [[정의의 원칙]]."
+            ]
+          },
+          {
+            heading: "2. 사랑과 성 윤리",
+            items: [
+              "성의 가치: 생식적 가치, 쾌락적 가치, [[인격적 가치]](중시).",
+              "성 입장: 보수주의(결혼·출산), 중도주의(사랑), 자유주의(자발적 동의 + 무해 원칙) → 모두 인격 관련 문제로 봄.",
+              "성적 자기 결정권: [[타인의 권리나 인간 존엄성을 침해해서는 안 됨]]."
+            ]
+          },
+          {
+            heading: "3. 결혼과 가족의 윤리",
+            items: [
+              "부부: [[부부상검]], [[상경여빈]] / 부모·자녀: [[부자유친]], [[부자자효]] / 형제자매: [[형우제공]].",
+              "현대 가족 윤리: 상호 존중·배려·책임·협력 강조."
+            ]
+          }
+        ]
+      },
+      {
+        page: "7p",
+        title: "자연과 생태 윤리",
+        subtitle: "인간·동물·생명·생태 중심주의 관점과 대표 사상가",
+        sections: [
+          {
+            heading: "1. 인간 중심주의와 동물 중심주의",
+            items: [
+              "인간 중심주의: 자연을 [[수단적 가치]]로 봄. 칸트는 동물 보호를 [[간접적 의무]]로 봄.",
+              "동물 중심주의: [[싱어]]([[쾌고 감수 능력]], [[이익 평등 고려]]) vs [[레건]]([[삶의 주체]], [[본래적 가치]])."
+            ]
+          },
+          {
+            heading: "2. 생명 중심주의와 생태 중심주의",
+            items: [
+              "생명 중심주의: 슈바이처([[생명 외경]]) vs 테일러(목적론적 삶의 중심).",
+              "생태 중심주의: [[생태계 전체]], [[전일적 관점]]. [[레오폴드]](대지 윤리, [[온전성·안정성·아름다움]]) / 네스(심층 생태주의, 큰 자아실현) → 한계: [[환경 파시즘]] 위험."
+            ]
+          }
+        ]
+      },
+      {
+        page: "8p",
+        title: "과학 기술과 정보 사회 윤리",
+        subtitle: "가치 중립성 논쟁, 요나스 책임 윤리, 뉴미디어와 정보 윤리",
+        sections: [
+          {
+            heading: "1. 과학 기술과 윤리",
+            items: [
+              "가치 중립성 논쟁: 가치 중립적 입장(활용자 책임) vs 가치 중립적이지 않다는 입장(연구자 책임).",
+              "요나스의 책임 윤리: [[책임 윤리]] 확립, 책임을 [[자연]]과 [[미래 세대]]까지 [[확장]]."
+            ]
+          },
+          {
+            heading: "2. 정보 사회와 윤리",
+            items: [
+              "뉴미디어 특징: [[상호 작용성]], [[비동시성]], [[탈대중화]], [[능동화]](프로슈머).",
+              "윤리 문제 & 대응: 사생활 침해(잊힐 권리 vs 알 권리), 저작권 침해, 허위 정보, [[소외 계층]] → [[미디어 문해력]] 함양."
+            ]
+          }
+        ]
+      },
+      {
+        page: "9p",
+        title: "인공지능과 윤리",
+        subtitle: "AI의 특성과 인간과의 관계, 윤리 문제 및 대응 방안",
+        sections: [
+          {
+            heading: "1. 인공지능의 특성과 관점",
+            items: [
+              "특성: 기계 학습·딥러닝을 통한 학습 가능, 감정 구현에는 한계.",
+              "관점: 인간을 위한 도구 / 판단·행위의 독립적 주체 / [[준(準)자율성]]을 지닌 존재."
+            ]
+          },
+          {
+            heading: "2. 윤리 문제와 인공지능 윤리",
+            items: [
+              "윤리 문제: [[인공지능의 책임성 문제]], [[인공지능의 편향성 문제]](편견 개입), [[인공지능의 투명성 문제]](블랙박스 문제).",
+              "필요 윤리: 행복·공익 추구, 명확한 책임 주체 설정, 편향성 교정, 투명성과 설명 가능성 확보."
+            ]
+          }
+        ]
+      },
+      {
+        page: "10p",
+        title: "직업 생활과 윤리 & 분배적 정의",
+        subtitle: "동·서양 직업관, 다양한 직업 윤리, 분배적 정의 기준",
+        sections: [
+          {
+            heading: "1. 동·서양의 직업관",
+            items: [
+              "동양: 공자([[정명 사상]]), 맹자([[항산과 항심]]), 순자(예에 따른 분업).",
+              "서양: 플라톤(덕 발휘·정의로운 국가), 중세 그리스도교(원죄·속죄), [[칼뱅]]([[직업 소명설]]), 마르크스([[노동 소외]] 비판)."
+            ]
+          },
+          {
+            heading: "2. 직업 윤리와 분배적 정의 기준",
+            items: [
+              "직업 윤리: 기업가([[ESG]] 윤리 경영), 근로자, 전문직([[노블레스 오블리주]]), 공직자([[청렴·공정성]], 『목민심서』).",
+              "분배적 정의 기준: 절대적 평등, 업적, 필요(약자 보호, 최소한의 인간다운 삶)."
+            ]
+          }
+        ]
+      },
+      {
+        page: "11p",
+        title: "분배적 정의론과 교정적 정의",
+        subtitle: "롤스·노직·왈처, 적극적 평등 실현 조치, 응보·공리주의 형벌관",
+        sections: [
+          {
+            heading: "1. 정의론과 적극적 평등 실현 조치",
+            items: [
+              "[[롤스]]: [[원초적 입장]]·[[무지의 베일]] → [[최소 수혜자]] 유리 합의, [[제1원칙]](평등한 자유) & [[제2원칙]](차등의 원칙·기회균등의 원칙).",
+              "[[노직]]: 소유 권리로서의 정의, [[최소 국가]] / 왈처: [[복합 평등]], [[전제]] 방지.",
+              "적극적 평등 실현 조치([[우대 정책]]): 찬성(실질적 기회균등) vs 반대(역차별 논란)."
+            ]
+          },
+          {
+            heading: "2. 교정적 정의(형벌)",
+            items: [
+              "[[응보주의]]: 과거 잘못에 상응하는 처벌(칸트, 동등성의 원리, 인간 존엄성).",
+              "공리주의: 교화와 범죄 예방을 통한 사회 전체 행복 증진(벤담, 베카리아)."
+            ]
+          }
+        ]
+      },
+      {
+        page: "12p",
+        title: "사형 존폐 논쟁, 자유·공동체주의, 국가와 시민 참여",
+        subtitle: "사형 찬반 논거, 개인선·공동선, 국가 정당성과 역할, 정치 참여",
+        sections: [
+          {
+            heading: "1. 사형 존폐 논쟁과 자유·공동체주의",
+            items: [
+              "사형 논쟁: 칸트(응보·동등성)와 루소(사회계약 위반)는 찬성 vs 베카리아는 반대(종신 노역형).",
+              "자유주의(개인선·자율성) vs 공동체주의([[공동선]]·연고적 자아·덕) → 상호 보완과 조화."
+            ]
+          },
+          {
+            heading: "2. 국가 정당성·역할과 시민 참여",
+            items: [
+              "국가: 유교(민본·덕치·항산), 아리스토텔레스(자연적 공동체), 사회계약론(인위적 산물), [[노자]]([[무위]]), 묵자(겸애·교리).",
+              "시민 정치 참여: 권력 남용 통제, 권익 보호, 민주주의 실현."
+            ]
+          }
+        ]
+      },
+      {
+        page: "13p",
+        title: "시민 불복종",
+        subtitle: "시민 불복종의 의미와 정당화 조건, 소로·롤스·싱어의 입장",
+        sections: [
+          {
+            heading: "1. 의미와 정당화 조건",
+            items: [
+              "의미: 심각하게 부정한 법·정책을 바꾸기 위한 의도적·평화적 위법 행위.",
+              "[[정당화 조건]] 4가지: [[공익성]], [[최후의 수단성]], [[비폭력성]], [[처벌 감수]]."
+            ]
+          },
+          {
+            heading: "2. 학자별 입장",
+            items: [
+              "[[소로]]: 부정한 법에 즉각 불복종, 법보다 개인의 정의로운 양심 우위.",
+              "롤스: 공유하는 정의관에 위배되는 현저히 부정한 법 대상, 처벌 감수(법 체제 존중) 전제.",
+              "싱어: 공리주의 관점, 손해보다 개선으로 얻을 편익이 커 공리를 증진할 때 정당화."
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 상태 관리 및 셔플 헬퍼
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledQuiz() {
+      return shuffleArray(QUIZ_DATA).map((q, idx) => {
+        const indexedOptions = q.options.map((text, optIdx) => ({
+          text,
+          isCorrect: optIdx === q.answer
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        return {
+          ...q,
+          displayNum: idx + 1,
+          options: shuffledOptions.map(o => o.text),
+          answer: shuffledOptions.findIndex(o => o.isCorrect)
+        };
+      });
+    }
+
+    function buildShuffledEssay() {
+      return shuffleArray(ESSAY_DATA).map((item, idx) => ({
+        ...item,
+        displayNum: idx + 1
+      }));
+    }
+
+    function buildShuffledBlankTest() {
+      return shuffleArray(BLANK_TEST_DATA).map((item, idx) => ({
+        ...item,
+        displayNum: idx + 1
+      }));
+    }
+
+    const state = {
+      mode: 'study', // 'study' | 'blind' | 'blanktest' | 'quiz' | 'essay'
+      selectedPage: 'ALL',
+      completedPages: JSON.parse(localStorage.getItem('ethics_completed_pages') || '[]'),
+      revealedBlanks: {},
+      blankTestInputs: JSON.parse(localStorage.getItem('ethics_blank_test_inputs') || '{}'),
+      blankTestRevealed: {},
+      activeBlankTest: buildShuffledBlankTest(),
+      activeQuiz: buildShuffledQuiz(),
+      quizAnswers: {},
+      quizSubmitted: false,
+      quizOnlyWrong: false,
+      activeEssay: buildShuffledEssay(),
+      essayInputs: JSON.parse(localStorage.getItem('ethics_essay_inputs') || '{}'),
+      essayRevealed: {},
+      essayChecks: JSON.parse(localStorage.getItem('ethics_essay_checks') || '{}')
+    };
+
+    function showToast(msg, icon = "✅") {
+      const box = document.getElementById('toastBox');
+      const iconEl = document.getElementById('toastIcon');
+      const msgEl = document.getElementById('toastMsg');
+      if (!box || !iconEl || !msgEl) return;
+      iconEl.textContent = icon;
+      msgEl.textContent = msg;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      box.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.remove('translate-y-0', 'opacity-100');
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function updateProgressUI() {
+      const total = PAGES_DATA.length;
+      const done = state.completedPages.length;
+      const pct = Math.round((done / total) * 100);
+      const bar = document.getElementById('progressBar');
+      const desktopTxt = document.getElementById('desktopProgressText');
+      const mobileTxt = document.getElementById('mobileProgressText');
+      if (bar) bar.style.width = `${pct}%`;
+      if (desktopTxt) desktopTxt.textContent = `${pct}% (${done}/${total})`;
+      if (mobileTxt) mobileTxt.textContent = `${done}/${total}`;
+    }
+
+    function togglePageCompleted(pageStr) {
+      const idx = state.completedPages.indexOf(pageStr);
+      if (idx >= 0) {
+        state.completedPages.splice(idx, 1);
+        showToast(`${pageStr} 암기 완료 체크를 해제했습니다.`, "↩️");
+      } else {
+        state.completedPages.push(pageStr);
+        showToast(`${pageStr} 암기를 완료했습니다!`, "🎉");
+      }
+      localStorage.setItem('ethics_completed_pages', JSON.stringify(state.completedPages));
+      updateProgressUI();
+      renderNavBar();
+      renderStudyContent();
+    }
+
+    function resetProgress() {
+      state.completedPages = [];
+      localStorage.removeItem('ethics_completed_pages');
+      updateProgressUI();
+      renderNavBar();
+      renderStudyContent();
+      showToast("암기 완료 기록이 초기화되었습니다.", "🔄");
+    }
+
+    // =========================================================================
+    // 4. 네비게이션 및 모드 전환
+    // =========================================================================
+    function renderNavBar() {
+      const nav = document.getElementById('pageNavBar');
+      if (!nav) return;
+
+      const isStudyLike = state.mode === 'study' || state.mode === 'blind';
+      if (!isStudyLike) {
+        nav.classList.add('hidden');
+        return;
+      }
+      nav.classList.remove('hidden');
+
+      const allActive = state.selectedPage === 'ALL';
+      let html = `
+        <button onclick="selectPage('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 transition ${
+          allActive ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">
+          전체 보기 (5~13p)
+        </button>
+      `;
+
+      PAGES_DATA.forEach(p => {
+        const isSelected = state.selectedPage === p.page;
+        const isDone = state.completedPages.includes(p.page);
+        html += `
+          <button onclick="selectPage('${p.page}')" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition flex items-center gap-1 ${
+            isSelected
+              ? 'bg-slate-900 text-white shadow-xs'
+              : isDone
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">
+            <span>${p.page}</span>
+            ${isDone ? '<span class="text-[11px]">✓</span>' : ''}
+          </button>
+        `;
+      });
+
+      nav.innerHTML = html;
+    }
+
+    function selectPage(pageStr) {
+      state.selectedPage = pageStr;
+      renderNavBar();
+      renderStudyContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+
+      const modeButtons = {
+        study: document.getElementById('btnModeStudy'),
+        blind: document.getElementById('btnModeBlind'),
+        blanktest: document.getElementById('btnModeBlankTest'),
+        quiz: document.getElementById('btnModeQuiz'),
+        essay: document.getElementById('btnModeEssay')
+      };
+
+      Object.entries(modeButtons).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === newMode) {
+          btn.className = "flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all bg-white text-indigo-700 shadow-sm";
+        } else {
+          btn.className = "flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900";
+        }
+      });
+
+      const blindBar = document.getElementById('blindControlBar');
+      const studySec = document.getElementById('studyContainer');
+      const blankTestSec = document.getElementById('blankTestContainer');
+      const quizSec = document.getElementById('quizContainer');
+      const essaySec = document.getElementById('essayContainer');
+
+      if (blindBar) blindBar.classList.toggle('hidden', newMode !== 'blind');
+      if (studySec) studySec.classList.toggle('hidden', !(newMode === 'study' || newMode === 'blind'));
+      if (blankTestSec) blankTestSec.classList.toggle('hidden', newMode !== 'blanktest');
+      if (quizSec) quizSec.classList.toggle('hidden', newMode !== 'quiz');
+      if (essaySec) essaySec.classList.toggle('hidden', newMode !== 'essay');
+
+      renderNavBar();
+
+      if (newMode === 'study' || newMode === 'blind') {
+        renderStudyContent();
+      } else if (newMode === 'blanktest') {
+        renderBlankTest();
+      } else if (newMode === 'quiz') {
+        renderQuiz();
+      } else if (newMode === 'essay') {
+        renderEssay();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. 요약 카드 & 빈칸 암기(블라인드) 렌더링
+    // =========================================================================
+    function formatBlankTokens(text, pageKey, secIdx, itemIdx) {
+      let tokenCounter = 0;
+      return text.replace(/\[\[(.*?)\]\]/g, (_, inner) => {
+        const key = `${pageKey}_${secIdx}_${itemIdx}_${tokenCounter++}`;
+        const isRevealed = !!state.revealedBlanks[key];
+        const blindStateClass = state.mode === 'blind'
+          ? (isRevealed ? 'is-revealed' : 'is-hidden')
+          : '';
+        return `<span class="blank-token ${blindStateClass}" onclick="toggleSingleBlank('${key}', this)">${inner}</span>`;
+      });
+    }
+
+    function toggleSingleBlank(key, el) {
+      if (state.mode !== 'blind') return;
+      state.revealedBlanks[key] = !state.revealedBlanks[key];
+      if (el) {
+        el.classList.toggle('is-hidden', !state.revealedBlanks[key]);
+        el.classList.toggle('is-revealed', !!state.revealedBlanks[key]);
+      }
+    }
+
+    function toggleAllBlanks(reveal) {
+      if (reveal) {
+        PAGES_DATA.forEach(p => {
+          p.sections.forEach((sec, sIdx) => {
+            sec.items.forEach((item, iIdx) => {
+              const matches = item.match(/\[\[(.*?)\]\]/g) || [];
+              matches.forEach((_, tIdx) => {
+                state.revealedBlanks[`${p.page}_${sIdx}_${iIdx}_${tIdx}`] = true;
+              });
+            });
+          });
+        });
+      } else {
+        state.revealedBlanks = {};
+      }
+      renderStudyContent();
+    }
+
+    function renderStudyContent() {
+      const container = document.getElementById('studyContainer');
+      if (!container) return;
+
+      container.className = `${state.mode === 'blind' ? 'mode-blind' : 'mode-study'} space-y-6`;
+
+      const targetPages = state.selectedPage === 'ALL'
+        ? PAGES_DATA
+        : PAGES_DATA.filter(p => p.page === state.selectedPage);
+
+      container.innerHTML = targetPages.map(pageObj => {
+        const isDone = state.completedPages.includes(pageObj.page);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden animate-card">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-indigo-600 text-white">${pageObj.page}</span>
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${pageObj.title}</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${pageObj.subtitle}</p>
+              </div>
+              <button onclick="togglePageCompleted('${pageObj.page}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition shrink-0 ${
+                isDone
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
+              }">
+                ${isDone ? '✓ 암기 완료됨' : '암기 완료 체크'}
+              </button>
+            </div>
+
+            <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${pageObj.sections.map((sec, sIdx) => `
+                <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2.5">
+                  <h3 class="text-sm font-extrabold text-indigo-900">${sec.heading}</h3>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc pl-4">
+                    ${sec.items.map((item, iIdx) => `
+                      <li>${formatBlankTokens(item, pageObj.page, sIdx, iIdx)}</li>
+                    `).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. 빈칸암기 테스트 모드 (핵심 단어 포함 여부 인정)
+    // =========================================================================
+    function checkBlankTestItem(item, userInput) {
+      const normInput = (userInput || '').toLowerCase().replace(/\s+/g, '');
+      if (!normInput) return false;
+      const keywords = item.keywords && item.keywords.length > 0 ? item.keywords : [item.answer];
+      return keywords.some(kw => {
+        const normKw = (kw || '').toLowerCase().replace(/\s+/g, '');
+        return normKw.length > 0 && normInput.includes(normKw);
+      });
+    }
+
+    function renderBlankTest() {
+      const container = document.getElementById('blankTestContainer');
+      if (!container) return;
+
+      const list = state.activeBlankTest;
+      const total = list.length;
+      let checkedCount = 0;
+      let correctCount = 0;
+
+      list.forEach(item => {
+        if (state.blankTestRevealed[item.id]) {
+          checkedCount++;
+          if (checkBlankTestItem(item, state.blankTestInputs[item.id] || '')) {
+            correctCount++;
+          }
+        }
+      });
+
+      let html = `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🧩 5~13쪽 빈칸암기 테스트 (총 ${total}문항)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">빈칸에 들어갈 핵심 단어를 입력해 보세요. 핵심 단어가 포함되면 정답으로 인정됩니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
+              <span class="text-[11px] text-indigo-700 font-bold block">정답 수</span>
+              <span class="text-sm font-extrabold text-indigo-700">${correctCount} / ${total}</span>
+            </div>
+            <button onclick="gradeAllBlankTest()" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              전체 채점하기
+            </button>
+            <button onclick="resetBlankTest()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+              🔀 순서 섞고 초기화
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      `;
+
+      list.forEach(item => {
+        const val = state.blankTestInputs[item.id] || '';
+        const isChecked = !!state.blankTestRevealed[item.id];
+        const isCorrect = checkBlankTestItem(item, val);
+
+        html += `
+          <div class="bg-white p-4 rounded-2xl border ${
+            isChecked ? (isCorrect ? 'border-emerald-400' : 'border-rose-300') : 'border-slate-200'
+          } space-y-3 animate-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-slate-100 text-slate-700">#${item.displayNum} · ${item.page}</span>
+              ${isChecked
+                ? (isCorrect
+                  ? '<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">⭕ 정답</span>'
+                  : `<span class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">❌ 정답: ${item.answer}</span>`)
+                : ''}
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${item.prompt}</p>
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                value="${val.replace(/"/g, '&quot;')}"
+                oninput="updateBlankTestInput(${item.id}, this.value)"
+                onkeydown="if(event.key==='Enter'){toggleBlankTestReveal(${item.id});}"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:border-indigo-500 outline-none"
+              />
+              <button onclick="toggleBlankTestReveal(${item.id})" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white shrink-0">
+                ${isChecked ? '숨기기' : '채점'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function updateBlankTestInput(id, val) {
+      state.blankTestInputs[id] = val;
+      localStorage.setItem('ethics_blank_test_inputs', JSON.stringify(state.blankTestInputs));
+    }
+
+    function toggleBlankTestReveal(id) {
+      state.blankTestRevealed[id] = !state.blankTestRevealed[id];
+      renderBlankTest();
+    }
+
+    function gradeAllBlankTest() {
+      state.activeBlankTest.forEach(item => {
+        state.blankTestRevealed[item.id] = true;
+      });
+      renderBlankTest();
+      showToast("빈칸 테스트 전체 채점을 완료했습니다!", "🧩");
+    }
+
+    function resetBlankTest() {
+      state.activeBlankTest = buildShuffledBlankTest();
+      state.blankTestInputs = {};
+      state.blankTestRevealed = {};
+      localStorage.removeItem('ethics_blank_test_inputs');
+      renderBlankTest();
+      showToast("빈칸 테스트 순서를 섞고 초기화했습니다!", "🔀");
+    }
+
+    // =========================================================================
+    // 7. 객관식 5지선다 퀴즈 모드
+    // =========================================================================
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      if (!container) return;
+
+      const list = state.activeQuiz;
+      const total = list.length;
+      let answeredCount = 0;
+      let correctCount = 0;
+
+      list.forEach(q => {
+        const picked = state.quizAnswers[q.id];
+        if (picked !== undefined) {
+          answeredCount++;
+          if (picked === q.answer) correctCount++;
+        }
+      });
+
+      const score = Math.round((correctCount / total) * 100);
+      const filteredList = state.quizOnlyWrong
+        ? list.filter(q => state.quizAnswers[q.id] !== undefined && state.quizAnswers[q.id] !== q.answer)
+        : list;
+
+      let html = `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">✍️ 5~13쪽 객관식 5지선다 실전 퀴즈 (총 ${total}문항)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">선택지를 누르면 즉시 정답 여부와 해설이 표시됩니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
+              <span class="text-[11px] text-indigo-700 font-bold block">정답 / 점수</span>
+              <span class="text-sm font-extrabold text-indigo-700">${correctCount}/${total} (${score}점)</span>
+            </div>
+            <button onclick="toggleQuizOnlyWrong()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border transition ${
+              state.quizOnlyWrong
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+            }">
+              🔍 틀린 문제만 보기
+            </button>
+            <button onclick="resetQuiz()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+              🔀 순서 섞고 초기화
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (filteredList.length === 0) {
+        html += `
+          <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+            <p class="text-base font-extrabold text-slate-800">표시할 오답 문항이 없습니다.</p>
+            <button onclick="toggleQuizOnlyWrong()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">전체 문항 보기</button>
+          </div>
+        `;
+      } else {
+        filteredList.forEach(q => {
+          const picked = state.quizAnswers[q.id];
+          const hasPicked = picked !== undefined;
+          const isCorrect = hasPicked && picked === q.answer;
+
+          html += `
+            <div class="bg-white p-5 rounded-2xl border ${
+              hasPicked ? (isCorrect ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'
+            } space-y-3.5 animate-card">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-slate-800 text-white">문제 ${q.displayNum}</span>
+                  <span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700">${q.page}</span>
+                </div>
+                ${hasPicked
+                  ? (isCorrect
+                    ? '<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded">⭕ 정답</span>'
+                    : '<span class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded">❌ 오답</span>')
+                  : '<span class="text-xs font-semibold text-slate-400">미응답</span>'}
+              </div>
+
+              <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed whitespace-pre-line">${q.question}</p>
+
+              <div class="space-y-2">
+                ${q.options.map((optText, idx) => {
+                  let optClass = "bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100";
+                  if (hasPicked) {
+                    if (idx === q.answer) {
+                      optClass = "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold";
+                    } else if (idx === picked) {
+                      optClass = "bg-rose-50 border-rose-400 text-rose-900 font-semibold";
+                    } else {
+                      optClass = "bg-slate-50/60 border-slate-200 text-slate-500";
+                    }
+                  }
+                  return `
+                    <button onclick="selectQuizOption(${q.id}, ${idx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${optClass}">
+                      <span class="font-extrabold shrink-0">${idx + 1}.</span>
+                      <span class="leading-relaxed">${optText}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${hasPicked ? `
+                <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  <span class="font-extrabold text-indigo-900">💡 해설: </span>${q.explanation}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectQuizOption(qid, optIdx) {
+      state.quizAnswers[qid] = optIdx;
+      renderQuiz();
+    }
+
+    function toggleQuizOnlyWrong() {
+      state.quizOnlyWrong = !state.quizOnlyWrong;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      state.activeQuiz = buildShuffledQuiz();
+      state.quizAnswers = {};
+      state.quizSubmitted = false;
+      state.quizOnlyWrong = false;
+      renderQuiz();
+      showToast("객관식 문제와 보기 순서를 섞고 초기화했습니다!", "🔀");
+    }
+
+    // =========================================================================
+    // 8-2. 서술형 실전 연습 모드 (15문제 작성 & 채점표 기준 차등 자동 채점)
+    // =========================================================================
+    function normalizeEssayText(str) {
+      return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function hasAnyPhrase(normText, compactText, phraseList) {
+      return (phraseList || []).some(kw => {
+        const normKw = normalizeEssayText(kw);
+        const compactKw = normKw.replace(/\s+/g, '');
+        return normText.includes(normKw) || compactText.includes(compactKw);
+      });
+    }
+
+    function evaluateEssayItem(item, userText) {
+      const normText = normalizeEssayText(userText);
+      const compactText = normText.replace(/\s+/g, '');
+
+      if (normText.length === 0) {
+        const zeroCriteria = item.criteria.map(crit => ({
+          ...crit,
+          status: 'none',
+          score: 0,
+          statusText: '미작성 (0/' + crit.maxScore + '점)'
+        }));
+        return {
+          matchedCriteria: zeroCriteria,
+          hitCount: 0,
+          requiredCount: item.minMatches || item.criteria.length,
+          isPassed: false,
+          earned: 0
+        };
+      }
+
+      if (item.pairModes) {
+        const deathDefs = [
+          { key: "보편·평등성", kw: ["보편", "평등"], desc: ["누구나", "같", "모두"] },
+          { key: "불가피성", kw: ["불가피"], desc: ["피할 수", "피하지 못", "피하"] },
+          { key: "일회성", kw: ["일회"], desc: ["한 번", "단 한"] },
+          { key: "비가역성", kw: ["비가역"], desc: ["되돌릴 수", "돌아올 수", "이전"] }
+        ];
+        const cdDefs = [
+          { key: "공익성", kw: ["공익성", "공익"], desc: ["사회 전체", "정의", "목적"] },
+          { key: "최후의 수단성", kw: ["최후의 수단성", "최후의수단성", "최후"], desc: ["합법", "구제", "실패", "마지막"] },
+          { key: "비폭력성", kw: ["비폭력성", "비폭력"], desc: ["폭력", "피해", "않", "금지"] },
+          { key: "처벌 감수", kw: ["처벌 감수", "처벌감수", "감수"], desc: ["처벌", "법 체제", "법 체계", "존중", "받아들"] }
+        ];
+        const pool = item.id === 1 ? deathDefs : cdDefs;
+
+        const evaluatedPool = pool.map(d => {
+          const hasKw = hasAnyPhrase(normText, compactText, d.kw);
+          const hasDesc = hasAnyPhrase(normText, compactText, d.desc);
+          if (hasKw && hasDesc) {
+            return { ...d, level: 'full' };
+          } else if (hasKw || hasDesc) {
+            return { ...d, level: 'partial' };
+          }
+          return { ...d, level: 'none' };
+        }).filter(d => d.level !== 'none')
+          .sort((a, b) => (b.level === 'full' ? 1 : 0) - (a.level === 'full' ? 1 : 0));
+
+        const matchedCriteria = item.criteria.map((crit, idx) => {
+          const picked = evaluatedPool[idx];
+          if (!picked) {
+            return {
+              ...crit,
+              status: 'none',
+              score: 0,
+              statusText: `미충족 (0/${crit.maxScore}점)`
+            };
+          }
+          if (picked.level === 'full') {
+            return {
+              ...crit,
+              label: `${crit.label} — [${picked.key} + 설명 완전 일치]`,
+              status: 'full',
+              score: crit.maxScore,
+              statusText: `완전 정답 (+${crit.maxScore}/${crit.maxScore}점)`
+            };
+          }
+          const dedup = crit.maxScore - crit.keywordOnlyScore;
+          return {
+            ...crit,
+            label: `${crit.label} — [${picked.key} 핵심만 작성, 설명 보완 필요]`,
+            status: 'partial',
+            score: crit.keywordOnlyScore,
+            statusText: `핵심만 일치 (-${dedup}점 → +${crit.keywordOnlyScore}/${crit.maxScore}점)`
+          };
+        });
+
+        const hitCount = matchedCriteria.filter(c => c.status !== 'none').length;
+        const fullCount = matchedCriteria.filter(c => c.status === 'full').length;
+        const earned = matchedCriteria.reduce((acc, c) => acc + c.score, 0);
+        const requiredCount = item.minMatches || item.criteria.length;
+        const isPassed = hitCount >= requiredCount && fullCount >= 1;
+
+        return {
+          matchedCriteria,
+          hitCount,
+          requiredCount,
+          isPassed,
+          earned
+        };
+      }
+
+      const matchedCriteria = item.criteria.map(crit => {
+        const hasCore = hasAnyPhrase(normText, compactText, crit.keywords);
+        const hasDetail = hasAnyPhrase(normText, compactText, crit.detailKeywords);
+
+        if (hasCore && hasDetail) {
+          return {
+            ...crit,
+            status: 'full',
+            score: crit.maxScore,
+            statusText: `정확히 일치 (+${crit.maxScore}/${crit.maxScore}점)`
+          };
+        } else if (hasCore || hasDetail) {
+          const dedup = crit.maxScore - crit.keywordOnlyScore;
+          return {
+            ...crit,
+            status: 'partial',
+            score: crit.keywordOnlyScore,
+            statusText: `핵심만 일치 (-${dedup}점 → +${crit.keywordOnlyScore}/${crit.maxScore}점)`
+          };
+        } else {
+          return {
+            ...crit,
+            status: 'none',
+            score: 0,
+            statusText: `미충족 (0/${crit.maxScore}점)`
+          };
+        }
+      });
+
+      const hitCount = matchedCriteria.filter(c => c.status !== 'none').length;
+      const requiredCount = item.minMatches || item.criteria.length;
+      const earned = matchedCriteria.reduce((acc, c) => acc + c.score, 0);
+      const isPassed = hitCount >= requiredCount;
+
+      return {
+        matchedCriteria,
+        hitCount,
+        requiredCount,
+        isPassed,
+        earned
+      };
+    }
+
+    function renderEssay() {
+      const container = document.getElementById('essayContainer');
+      const essayList = state.activeEssay;
+      const totalCount = essayList.length;
+
+      let writtenCount = 0;
+      let gradedCount = 0;
+      let earnedPoints = 0;
+
+      essayList.forEach(item => {
+        const text = (state.essayInputs[item.id] || '').trim();
+        if (text.length > 0) writtenCount++;
+        if (state.essayRevealed[item.id]) {
+          gradedCount++;
+          const evalRes = evaluateEssayItem(item, text);
+          earnedPoints += evalRes.earned;
+        }
+      });
+
+      let html = `
+        <!-- 서술형 상단 대시보드 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">📝 5~13쪽 서술형 실전 연습 (총 ${totalCount}문항)</h2>
+              <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-amber-50 text-amber-800 border border-amber-200">채점표 기준 자동 채점</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">핵심 단어를 포함해 답안을 작성한 뒤 <strong>[채점하기 & 모범 답안 보기]</strong>를 눌러 채점해 보세요.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+            <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <span class="text-[11px] text-slate-500 font-bold block">작성 완료</span>
+              <span class="text-sm font-extrabold text-slate-800">${writtenCount}/${totalCount}문항</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+              <span class="text-[11px] text-emerald-700 font-bold block">자동 채점 점수</span>
+              <span class="text-sm font-extrabold text-emerald-700">${earnedPoints}점 <span class="text-xs font-medium">/ ${totalCount * 10}점</span></span>
+            </div>
+            <button onclick="gradeAllEssays()" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              전체 채점하기
+            </button>
+            <button onclick="resetEssay()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+              🔀 순서 섞고 초기화
+            </button>
+          </div>
+        </div>
+      `;
+
+      essayList.forEach((item) => {
+        const currentInput = state.essayInputs[item.id] || '';
+        const isRevealed = !!state.essayRevealed[item.id];
+        const evalRes = evaluateEssayItem(item, currentInput);
+
+        let cardBorder = "border-slate-200";
+        if (isRevealed) {
+          cardBorder = evalRes.isPassed
+            ? "border-emerald-400 ring-1 ring-emerald-200"
+            : "border-rose-300 ring-1 ring-rose-100";
+        }
+
+        html += `
+          <div class="bg-white p-5 rounded-2xl border ${cardBorder} shadow-2xs space-y-4 animate-card">
+            <!-- 문항 헤더 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-slate-800 text-white">서술형 ${item.displayNum}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700">${item.page}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${isRevealed
+                  ? (evalRes.isPassed
+                    ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">⭕ 통과 (${evalRes.earned} / ${item.points}점)</span>`
+                    : `<span class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-md">❌ 보완 필요 (${evalRes.earned} / ${item.points}점)</span>`)
+                  : ''}
+                <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md">배점 ${item.points}점</span>
+              </div>
+            </div>
+
+            <!-- 문제 지문 -->
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${item.question}</p>
+
+            <!-- 사용자 답안 입력창 -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="essayInput_${item.id}" class="text-xs font-bold text-slate-500">✍️ 내 답안 작성 (자동 저장됨)</label>
+                <span id="essayCount_${item.id}" class="text-[11px] text-slate-400">${currentInput.length}자 입력</span>
+              </div>
+              <textarea
+                id="essayInput_${item.id}"
+                rows="3"
+                oninput="updateEssayInput(${item.id}, this.value)"
+                class="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm text-slate-800 leading-relaxed transition"
+              >${currentInput}</textarea>
+            </div>
+
+            <!-- 채점 및 모범 답안 토글 버튼 -->
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="toggleEssayReveal(${item.id})" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${
+                isRevealed
+                  ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
+              }">
+                <span>${isRevealed ? '🔼 채점 결과 접기' : '✅ 채점하기 & 모범 답안 보기'}</span>
+              </button>
+              ${currentInput.trim().length > 0 ? '<span class="text-xs font-semibold text-emerald-600">✔ 답안 작성됨</span>' : ''}
+            </div>
+
+            <!-- 채점표 기준 결과 & 모범 답안 영역 -->
+            ${isRevealed ? `
+              <div class="mt-3 p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-4 animate-card">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">📋 채점표 기준 충족 여부 (충족 ${evalRes.hitCount}개 / 최소 ${evalRes.requiredCount}개)</h4>
+                    <span class="text-xs font-bold text-indigo-700">${evalRes.earned} / ${item.points}점</span>
+                  </div>
+                  <div class="space-y-2">
+                    ${evalRes.matchedCriteria.map(crit => {
+                      const isFull = crit.status === 'full';
+                      const isPartial = crit.status === 'partial';
+                      const boxClass = isFull
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
+                        : isPartial
+                          ? 'bg-amber-100/80 border-amber-400 text-amber-950 font-semibold'
+                          : 'bg-white border-rose-200 text-slate-600';
+                      const badgeClass = isFull
+                        ? 'bg-emerald-600 text-white'
+                        : isPartial
+                          ? 'bg-amber-600 text-white'
+                          : 'bg-rose-100 text-rose-700';
+                      const icon = isFull ? '✅' : (isPartial ? '🔸' : '⬜');
+
+                      return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-lg border text-xs sm:text-sm ${boxClass}">
+                          <span>${icon} ${crit.label}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded shrink-0 ${badgeClass}">${crit.statusText}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-amber-900 mb-1.5 flex items-center gap-1.5">
+                    <span>📖 모범 답안</span>
+                  </h4>
+                  <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line bg-white p-3.5 rounded-lg border border-amber-200/80">${item.modelAnswer}</p>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateEssayInput(id, val) {
+      state.essayInputs[id] = val;
+      localStorage.setItem('ethics_essay_inputs', JSON.stringify(state.essayInputs));
+      if (state.essayRevealed[id]) {
+        renderEssay();
+        return;
+      }
+      const countEl = document.getElementById(`essayCount_${id}`);
+      if (countEl) countEl.textContent = `${val.length}자 입력`;
+    }
+
+    function toggleEssayReveal(id) {
+      state.essayRevealed[id] = !state.essayRevealed[id];
+      renderEssay();
+    }
+
+    function gradeAllEssays() {
+      state.activeEssay.forEach(item => {
+        state.essayRevealed[item.id] = true;
+      });
+      renderEssay();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast("서술형 15문항 자동 채점이 완료되었습니다!", "📝");
+    }
+
+    function resetEssay() {
+      state.activeEssay = buildShuffledEssay();
+      state.essayInputs = {};
+      state.essayRevealed = {};
+      state.essayChecks = {};
+      localStorage.removeItem('ethics_essay_inputs');
+      localStorage.removeItem('ethics_essay_checks');
+      renderEssay();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast("서술형 문제 순서를 섞고 답안을 초기화했습니다!", "🔀");
+    }
+
+    // =========================================================================
+    // 9. 초기 실행
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateProgressUI();
+      renderNavBar();
+      renderStudyContent();
+    });
+  </script>
+</body>
+</html>
